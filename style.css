@@ -21,6 +21,7 @@
     --srm-accent-soft: color-mix(in srgb, var(--SmartThemeQuoteColor, #e18a24) 14%, transparent);
     --srm-star: #f2b636;
     --srm-danger: #e2412b;
+    --srm-bg-solid: #1b1b1b;
     --srm-font: inherit;
     --srm-display: inherit;
     --srm-radius: 12px;
@@ -252,6 +253,8 @@
 }
 .srm-group:first-child { margin-top: 0; }
 .srm-item {
+    /* never squeezed to fit: the list scrolls instead, so an opened version shows in full */
+    flex: none;
     background: var(--srm-surface);
     border: 1px solid var(--srm-line);
     border-radius: 10px;
@@ -277,13 +280,25 @@
     cursor: pointer;
 }
 .srm-item.is-open .srm-text { display: block; -webkit-line-clamp: unset; line-clamp: none; }
-.srm-item:not(.is-current) .srm-text:hover { background: var(--srm-accent-soft); }
+@media (hover: hover) {
+    .srm-item:not(.is-current) .srm-text:hover { background: var(--srm-accent-soft); }
+}
 .srm-item.is-current .srm-text { cursor: default; }
 .srm-item-bar {
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 2px 4px 4px 11px;
+}
+/* an opened version keeps its buttons in view while you scroll through it */
+.srm-item.is-open { overflow: visible; }
+.srm-item.is-open .srm-item-bar {
+    position: sticky;
+    bottom: -10px;
+    padding-bottom: 14px;
+    background: linear-gradient(var(--srm-surface), var(--srm-surface)), var(--srm-bg-solid, #1b1b1b);
+    border-top: 1px solid var(--srm-line);
+    border-radius: 0 0 10px 10px;
 }
 .srm-tags {
     display: flex;
@@ -467,6 +482,7 @@
     overscroll-behavior: contain;
 }
 .srm-chunk {
+    flex: none;
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -637,6 +653,7 @@ body.srm-space-age-panels .srm-settings {
     --srm-accent-ink: var(--sa-bg);
     --srm-accent-soft: rgba(255, 122, 26, .14);
     --srm-star: var(--sa-gold);
+    --srm-bg-solid: var(--sa-bg);
     --srm-danger: var(--sa-red);
     --srm-font: var(--sa-mono);
     --srm-display: var(--sa-display);

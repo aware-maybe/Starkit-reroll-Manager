@@ -16,7 +16,7 @@
 const MODULE = 'starkit_rerolls';
 const META_KEY = 'starkit_rerolls';
 const LOG = '[Starkit Reroll Manager]';
-const VERSION = '1.1.0';
+const VERSION = '1.1.1';
 
 const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
@@ -748,11 +748,15 @@ async function onMenuClick(event) {
         case 'star-current':
             toggleMessageStar(mes);
             return;
-        case 'expand':
-            if (menu.expanded.has(id)) menu.expanded.delete(id);
+        case 'expand': {
+            const closing = menu.expanded.has(id);
+            if (closing) menu.expanded.delete(id);
             else menu.expanded.add(id);
             renderMenu();
+            // After closing a long version, bring it back into view instead of leaving you below it.
+            if (closing) menu.el.querySelector(`.srm-item[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
             return;
+        }
         case 'delete': {
             const found = locate(id);
             if (!found) return;
