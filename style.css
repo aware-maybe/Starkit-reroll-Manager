@@ -8,6 +8,7 @@
 .srm-menu,
 .srm-compose-backdrop,
 .srm-menu-btn,
+.srm-star,
 .srm-settings {
     --srm-ink: var(--SmartThemeBodyColor, #dcdcd2);
     --srm-muted: color-mix(in srgb, var(--SmartThemeBodyColor, #dcdcd2) 62%, transparent);
@@ -73,7 +74,53 @@
 }
 
 .mes_buttons .srm-star.is-on { color: var(--srm-star, #f2b636); opacity: 1; }
-.mes_buttons .srm-star { --srm-star: #f2b636; }
+
+/* the row under the message text, for the bottom corners */
+.srm-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+}
+.srm-bar-left,
+.srm-bar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.srm-bar .srm-menu-btn,
+.srm-menu-btn.srm-in-buttons { margin-top: 0; }
+.mesAvatarWrapper .srm-star.srm-free { margin-top: 4px; }
+
+/* the star when it is not among SillyTavern's message buttons */
+.srm-star.srm-free {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 24px;
+    padding: 0 6px;
+    font-size: 12px;
+    color: var(--srm-muted);
+    background: var(--srm-surface);
+    border: 1px solid var(--srm-line);
+    border-radius: 999px;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.mes:hover .srm-star.srm-free,
+.srm-star.srm-free:focus-visible,
+.srm-star.srm-free.is-on { opacity: 1; }
+.srm-star.srm-free:hover { color: var(--srm-ink); border-color: var(--srm-accent); }
+.srm-star.srm-free.is-on { color: var(--srm-star); border-color: color-mix(in srgb, var(--srm-star) 60%, transparent); }
+.srm-star.srm-free.srm-inline { margin: 0 8px 0 0; vertical-align: middle; }
+@media (pointer: coarse) {
+    .srm-star.srm-free { opacity: 1; min-width: 34px; height: 28px; font-size: 13px; }
+}
 
 /* ---------- Shared small buttons ---------- */
 .srm-hbtn,
@@ -578,6 +625,7 @@ body.srm-space-age-panels {
 body.srm-space-age .srm-menu,
 body.srm-space-age .srm-compose-backdrop,
 body.srm-space-age .srm-menu-btn,
+body.srm-space-age .srm-star,
 body.srm-space-age-panels .srm-settings {
     --srm-ink: var(--sa-ink);
     --srm-muted: var(--sa-muted);
@@ -608,6 +656,13 @@ body.srm-space-age .srm-menu-btn {
     border-bottom: 3px solid var(--sa-orange);
 }
 body.srm-space-age .srm-menu-btn.has-items { color: var(--sa-ink); }
+body.srm-space-age .srm-star.srm-free {
+    color: var(--sa-muted);
+    background: var(--sa-surface-2);
+    border: 1.5px solid var(--sa-btn-line);
+    border-bottom: 3px solid var(--sa-gold);
+}
+body.srm-space-age .srm-star.srm-free.is-on { color: var(--sa-gold); border-color: var(--sa-gold); }
 body.srm-space-age .srm-menu-btn:hover { border-color: var(--sa-gold); border-bottom-color: var(--sa-orange); }
 
 /* menu and compose windows */
@@ -737,6 +792,14 @@ body.srm-space-age-panels .srm-settings .inline-drawer-content .menu_button {
 body.srm-space-age-panels .srm-settings .inline-drawer-content .menu_button:hover { border-color: var(--sa-gold); }
 body.srm-space-age-panels .srm-settings .inline-drawer-content .menu_button i { color: var(--sa-gold); }
 body.srm-space-age-panels .srm-settings .inline-drawer-content input[type="checkbox"] { accent-color: var(--sa-orange); }
+body.srm-space-age-panels .srm-settings .inline-drawer-content select {
+    color: var(--sa-ink);
+    font-family: var(--sa-mono);
+    background: var(--sa-surface-2);
+    border: 1.5px solid var(--sa-btn-line);
+    border-radius: 10px;
+}
+body.srm-space-age-panels .srm-settings .inline-drawer-content select:focus { border-color: var(--sa-orange); outline: none; }
 body.srm-space-age-panels .srm-settings .inline-drawer-content hr.sysHR {
     height: 13px;
     border: 0;

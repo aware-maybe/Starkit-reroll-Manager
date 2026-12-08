@@ -16,13 +16,22 @@
 const MODULE = 'starkit_rerolls';
 const META_KEY = 'starkit_rerolls';
 const LOG = '[Starkit Reroll Manager]';
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 const DEFAULT_SETTINGS = Object.freeze({
     enabled: true,
     mode: 'all',       // 'all' saves every version, 'starred' saves only the ones you star
     link: 'message',   // 'message' shows a message's own versions, 'chat' shows the whole chat's
+    menuPlace: 'bottom-left',  // where the saved versions button sits on a message
+    starPlace: 'top-right',    // where the star button sits on a message
 });
+
+const PLACES = [
+    ['bottom-left', 'Bottom left, under the message'],
+    ['bottom-right', 'Bottom right, under the message'],
+    ['top-left', 'Top left, under the avatar'],
+    ['top-right', 'Top right, with the message buttons'],
+];
 
 /** Versions kept in memory only (Save only starred mode), per chat. Gone on reload. */
 const SESSION_LIMIT = 300;
@@ -421,6 +430,7 @@ function decorate(el) {
     if (!on) {
         menuBtn?.remove();
         starBtn?.remove();
+        el.querySelectorAll('.srm-bar').forEach(bar => bar.remove());
         return;
     }
 
@@ -430,26 +440,20 @@ function decorate(el) {
         menuBtn.setAttribute('role', 'button');
         menuBtn.tabIndex = 0;
         menuBtn.innerHTML = '<i class="fa-solid fa-layer-group" aria-hidden="true"></i><span class="srm-count"></span><span class="srm-pin" aria-hidden="true">★</span>';
-        // The left corner: under the avatar, or before the name when avatars are hidden.
-        const wrapper = el.querySelector('.mesAvatarWrapper');
-        if (wrapper && wrapper.offsetParent !== null) {
-            wrapper.append(menuBtn);
-        } else {
-            menuBtn.classList.add('srm-inline');
-            const nameRow = el.querySelector('.ch_name .flex-container') || el.querySelector('.ch_name') || el.querySelector('.mes_block');
-            nameRow?.prepend(menuBtn);
-        }
     }
     if (!starBtn) {
-        const buttons = el.querySelector('.mes_buttons');
-        if (buttons) {
-            starBtn = document.createElement('div');
-            starBtn.className = 'mes_button srm-star fa-regular fa-star';
-            starBtn.setAttribute('role', 'button');
-            starBtn.tabIndex = 0;
-            buttons.prepend(starBtn);
-        }
+        starBtn = document.createElement('div');
+        starBtn.className = 'srm-star fa-regular fa-star';
+        starBtn.setAttribute('role', 'button');
+        starBtn.tabIndex = 0;
     }
+    const s = settings();
+    placeButton(el, menuBtn, s.menuPlace);
+    placeButton(el, starBtn, s.starPlace);
+    // Drop the bottom row when nothing is in it.
+    el.querySelectorAll('.srm-bar').forEach(bar => {
+        if (!bar.querySelector('.srm-menu-btn, .srm-star')) bar.remove();
+    });
 
     const items = slotItems(mes);
     const count = items.length;
@@ -473,6 +477,61 @@ function decorate(el) {
             : (settings().mode === 'starred' ? 'Star this version to keep it' : 'Star this version to pin it to the top');
         starBtn.setAttribute('aria-pressed', String(starred));
     }
+}
+
+/**
+ * Puts one of our buttons in its corner of the message:
+ *   bottom-left / bottom-right  a row under the message text
+ *   top-left                    under the avatar (before the name when avatars are hidden)
+ *   top-right                   among SillyTavern's own message buttons
+ */
+function placeButton(el, button, place) {
+    if (!PLACES.some(([value]) => value === place)) place = 'bottom-left';
+    const inButtons = place === 'top-right';
+    let parent = null;
+    let prepend = false;
+    if (place === 'bottom-left' || place === 'bottom-right') {
+        const block = el.querySelector('.mes_block');
+        if (!block) return;
+        let bar = block.querySelector(':scope > .srm-bar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.className = 'srm-bar';
+            bar.innerHTML = '<div class="srm-bar-left"></div><div class="srm-bar-right"></div>';
+            block.append(bar);
+        } else if (bar !== block.lastElementChild) {
+            // Keep the row last, below anything SillyTavern adds after the text.
+            block.append(bar);
+        }
+        parent = bar.querySelector(place === 'bottom-left' ? '.srm-bar-left' : '.srm-bar-right');
+    } else if (place === 'top-left') {
+        const wrapper = el.querySelector('.mesAvatarWrapper');
+        if (wrapper && wrapper.offsetParent !== null) {
+            parent = wrapper;
+        } else {
+            parent = el.querySelector('.ch_name .flex-container') || el.querySelector('.ch_name') || el.querySelector('.mes_block');
+            prepend = true;
+        }
+    } else {
+        parent = el.querySelector('.mes_buttons');
+        prepend = true;
+    }
+    if (!parent) return;
+    const placed = button.dataset.place === place && button.parentElement === parent;
+    if (!placed) {
+        if (prepend) parent.prepend(button);
+        else parent.append(button);
+        button.dataset.place = place;
+    }
+    // The menu button keeps the menu and the star next to each other in the same corner.
+    if (button.classList.contains('srm-star') && !inButtons) {
+        const menuBtn = parent.querySelector('.srm-menu-btn');
+        if (menuBtn && button.previousElementSibling !== menuBtn) menuBtn.after(button);
+    }
+    button.classList.toggle('mes_button', inButtons && button.classList.contains('srm-star'));
+    button.classList.toggle('srm-free', !(inButtons && button.classList.contains('srm-star')));
+    button.classList.toggle('srm-in-buttons', inButtons);
+    button.classList.toggle('srm-inline', place === 'top-left' && parent !== el.querySelector('.mesAvatarWrapper'));
 }
 
 function onChatClick(event) {
@@ -1086,6 +1145,11 @@ function segHtml(key, options) {
         <button type="button" class="starkit-look-btn${current === value ? ' is-on' : ''}" data-set="${key}" data-value="${value}" aria-pressed="${current === value}">${text}</button>`).join('')}</div>`;
 }
 
+function placeSelect(id, current) {
+    return `<select id="${id}" class="text_pole">${PLACES.map(([value, text]) => `
+        <option value="${value}"${current === value ? ' selected' : ''}>${text}</option>`).join('')}</select>`;
+}
+
 function renderSettings() {
     const box = document.querySelector('.srm-settings .srm-settings-body');
     if (!box) return;
@@ -1105,6 +1169,15 @@ function renderSettings() {
         ${segHtml('link', [['message', 'Message number'], ['chat', 'Whole chat']])}
         <small>${LINK_HELP[s.link] ?? ''}</small>
       </div>
+      <div class="srm-field">
+        <label for="srm_menu_place">Saved versions button</label>
+        ${placeSelect('srm_menu_place', s.menuPlace)}
+      </div>
+      <div class="srm-field">
+        <label for="srm_star_place">Star button</label>
+        ${placeSelect('srm_star_place', s.starPlace)}
+        <small>Both buttons can share a corner; the star then sits next to the versions button.</small>
+      </div>
       <hr class="sysHR">
       <div class="srm-field">
         <label>This chat</label>
@@ -1115,7 +1188,7 @@ function renderSettings() {
         </div>
       </div>
       <div class="srm-help">
-        <small>The <i class="fa-solid fa-layer-group"></i> button in the left corner of each reply opens its saved versions: click one to put it on the message, or open Compose to write your own and paste in pieces of the others. The <i class="fa-regular fa-star"></i> button among the message buttons stars the version the message shows. Saved versions are stored in the chat file, so deleting messages does not delete them.</small>
+        <small>The <i class="fa-solid fa-layer-group"></i> button on each reply (bottom left unless you move it above) opens its saved versions: click one to put it on the message, or open Compose to write your own and paste in pieces of the others. The <i class="fa-regular fa-star"></i> button stars the version the message shows. Saved versions are stored in the chat file, so deleting messages does not delete them.</small>
       </div>`;
     renderChatInfo();
 }
@@ -1176,6 +1249,14 @@ async function onSettingsClick(event) {
 }
 
 function onSettingsChange(event) {
+    const placeKey = { srm_menu_place: 'menuPlace', srm_star_place: 'starPlace' }[event.target.id];
+    if (placeKey) {
+        settings()[placeKey] = event.target.value;
+        saveSettings();
+        closeMenu();
+        refreshSoon();
+        return;
+    }
     if (event.target.id !== 'srm_enabled') return;
     settings().enabled = event.target.checked;
     saveSettings();

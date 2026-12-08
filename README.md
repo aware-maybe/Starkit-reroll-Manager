@@ -1,6 +1,6 @@
 # Starkit Reroll Manager
 
-A SillyTavern extension that keeps the versions of a reply that would otherwise be lost: rerolls, regenerations, swipes, and the text a message had before you edited it. Each reply gets a small menu button in its left corner, under the avatar, that lists its saved versions. Click one and it replaces what the message shows. A star button among the message buttons stars the version on screen, and Compose mode lets you write your own version while pasting in paragraphs or sentences from the saved ones.
+A SillyTavern extension that keeps the versions of a reply that would otherwise be lost: rerolls, regenerations, swipes, and the text a message had before you edited it. Each reply gets a small menu button in its bottom left corner, under the message text, that lists its saved versions. Click one and it replaces what the message shows. A star button stars the version on screen, and Compose mode lets you write your own version while pasting in paragraphs or sentences from the saved ones.
 
 ## Installing
 
@@ -17,6 +17,10 @@ There are two modes, switched in the extension's settings. "Save all", the defau
 Saved versions are stored in the chat file itself (in its metadata, under `starkit_rerolls`), not inside the messages, so deleting a message does not delete them. They are linked to the message's number by default, so if you delete message 12 and a new reply takes its place, message 12's menu still lists the old versions. You can switch "Saved versions belong to" to "Whole chat" to have every message's menu list all of the chat's saved versions, grouped by message number, and any of them can be put on the message you opened the menu from. The button in the menu's header switches between the two views for that one menu without changing the setting.
 
 When you put a saved version on a message, the text the message had a moment before is saved first, so nothing is lost by switching back and forth. The version replaces the swipe the message is currently showing.
+
+## Where the buttons go
+
+Two dropdowns in the settings choose where the saved versions button and the star button sit on each reply: bottom left or bottom right (a small row under the message text), top left (under the avatar, or before the name if avatars are hidden), or top right (among SillyTavern's own message buttons, which some themes only show when you hover over the message). The versions button starts at the bottom left and the star starts at the top right. Both can share a corner, and the star then sits next to the versions button.
 
 ## The menu
 
