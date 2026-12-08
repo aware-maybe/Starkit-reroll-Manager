@@ -1,0 +1,12 @@
+{
+    "display_name": "Starkit Reroll Manager",
+    "loading_order": 100,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "aware-maybe",
+    "version": "1.0.0",
+    "homePage": "https://github.com/aware-maybe/Starkit-reroll-Manager",
+    "auto_update": false
+}
