@@ -34,7 +34,7 @@ Open it from the menu's Compose button. The left side is an editor holding the m
 
 ## Look
 
-This extension is part of the Starkit family and has two looks. Space Age, the default, is a retro '72 style with sunset stripes and the Righteous and Space Mono fonts, which are bundled in `fonts/` so they work offline (SIL Open Font License, see `fonts/OFL.txt`). Classic follows your SillyTavern theme. There are two Look switches at the bottom of this extension's settings, one for its settings panel and one for everything outside it (the menu, Compose mode and the message buttons). These switches change this extension only; the Starkit Hangar has the same two switches for the whole family, and changing them there replaces the choice made here. The choice is saved in `extensionSettings.starkit.ships.srm`.
+This extension is part of the Starkit family and has three looks. Space Age, the default, is a retro '72 style with sunset stripes. Cosmic Arcade is neon mint, magenta and yellow on near-black, with pixel titles and a blinking cursor, buttons that press into hard drop shadows, and faint CRT scanlines. Both use fonts bundled in `fonts/` so they work offline (Righteous, Space Mono, Silkscreen and Space Grotesk, all under the SIL Open Font License, see `fonts/OFL.txt`). Classic follows your SillyTavern theme. There are two Look dropdowns at the bottom of this extension's settings, one for its settings panel and one for everything outside it (the menu, Compose mode and the message buttons). These dropdowns change this extension only; the Starkit Hangar has the same two dropdowns for the whole family, and changing them there replaces the choice made here. The choice is saved in `extensionSettings.starkit.ships.srm`.
 
 ## Files
 
