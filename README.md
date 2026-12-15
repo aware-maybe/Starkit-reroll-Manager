@@ -1,4 +1,5 @@
-# Starkit Reroll Manager
+# Starkit Reroll Manager Testing branch
+⚠️This is the branch i test on. may not be stable and updates frequently. so like... dont use it unless you want notifs everytime you open sillytavern⚠️
 
 A SillyTavern extension that keeps the versions of a reply that would otherwise be lost: rerolls, regenerations, swipes, and the text a message had before you edited it. Each reply gets a small menu button in its bottom left corner, under the message text, that lists its saved versions. Click one and it replaces what the message shows. A star button stars the version on screen, and Compose mode lets you write your own version while pasting in paragraphs or sentences from the saved ones.
 
